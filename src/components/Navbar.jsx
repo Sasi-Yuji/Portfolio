@@ -1,13 +1,32 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import {
+    House,
+    User,
+    Code,
+    Briefcase,
+    FolderOpen,
+    EnvelopeSimple,
+} from '@phosphor-icons/react';
+import { ExpandingTabs } from '@/components/ui/expanding-tabs';
+
+const NAV_LINKS = [
+    { id: 'hero', label: 'Home', icon: House },
+    { id: 'about', label: 'About', icon: User },
+    { id: 'skills', label: 'Skills', icon: Code },
+    { id: 'experience', label: 'Experience', icon: Briefcase },
+    { id: 'projects', label: 'Projects', icon: FolderOpen },
+    { id: 'contact', label: 'Contact', icon: EnvelopeSimple },
+];
 
 const Navbar = ({ scrolled }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const [activeSection, setActiveSection] = useState('hero');
 
     const toggleMenu = () => setIsOpen(!isOpen);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = 'hidden';
         } else {
@@ -15,16 +34,25 @@ const Navbar = ({ scrolled }) => {
         }
     }, [isOpen]);
 
-    const navLinks = [
-        { id: 'hero', label: 'Home' },
-        { id: 'about', label: 'About' },
-        { id: 'skills', label: 'Skills' },
-        { id: 'experience', label: 'Experience' },
-        { id: 'projects', label: 'Projects' },
-        { id: 'contact', label: 'Contact' },
-    ];
+    useEffect(() => {
+        const handleScrollSpy = () => {
+            const scrollPos = window.scrollY + 140;
+            for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
+                const section = document.getElementById(NAV_LINKS[i].id);
+                if (section && section.offsetTop <= scrollPos) {
+                    setActiveSection(NAV_LINKS[i].id);
+                    break;
+                }
+            }
+        };
+
+        handleScrollSpy();
+        window.addEventListener('scroll', handleScrollSpy, { passive: true });
+        return () => window.removeEventListener('scroll', handleScrollSpy);
+    }, []);
 
     const handleNavClick = (id) => {
+        setActiveSection(id);
         setIsOpen(false);
         const element = document.getElementById(id);
         if (element) {
@@ -37,39 +65,36 @@ const Navbar = ({ scrolled }) => {
         <>
             <motion.nav
                 className={`fixed top-0 left-0 w-full z-[100] transition-all duration-300 ${scrolled
-                    ? 'py-4 bg-primary/95 backdrop-blur-lg border-b border-highlight/10 shadow-sm'
-                    : 'py-6 bg-transparent'
+                    ? 'py-3 bg-primary/95 backdrop-blur-lg border-b border-highlight/10 shadow-sm'
+                    : 'py-5 bg-transparent'
                     }`}
                 initial={{ y: -100 }}
                 animate={{ y: 0 }}
             >
-                <div className="main-container flex justify-between items-center relative">
+                <div className="main-container flex justify-between items-center relative gap-4">
                     <motion.a
                         href="#hero"
-                        className="text-2xl font-black text-gradient"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleNavClick('hero');
+                        }}
+                        className="text-2xl font-black text-gradient shrink-0"
                         whileHover={{ scale: 1.05 }}
                     >
                         {'<'}Sasi{' />'}
                     </motion.a>
 
-                    {/* Desktop Menu */}
-                    <div className="hidden md:flex items-center gap-8">
-                        <ul className="flex gap-8 items-center">
-                            {navLinks.map((link) => (
-                                <li key={link.id}>
-                                    <button
-                                        className="text-highlight/80 hover:text-accent font-semibold tracking-wide transition-colors cursor-pointer group relative"
-                                        onClick={() => handleNavClick(link.id)}
-                                    >
-                                        {link.label}
-                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-[#0B4619] to-[#A3E635] transition-all duration-300 group-hover:w-full"></span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
+                    {/* Desktop Expanding Pill Tabs */}
+                    <div className="hidden md:flex items-center gap-6">
+                        <ExpandingTabs
+                            tabs={NAV_LINKS}
+                            activeTab={activeSection}
+                            onTabChange={handleNavClick}
+                            ariaLabel="Primary navigation"
+                        />
                         <button
                             onClick={() => handleNavClick('contact')}
-                            className="bg-gradient-to-r from-[#0B4619] to-[#A3E635] text-white px-8 py-2.5 rounded-full hover:shadow-lg hover:shadow-accent/20 transition-all duration-300 font-bold text-sm tracking-wider"
+                            className="bg-gradient-to-r from-[#0B4619] to-[#A3E635] text-white px-7 py-2.5 rounded-full hover:shadow-lg hover:shadow-accent/20 transition-all duration-300 font-bold text-sm tracking-wider cursor-pointer shrink-0"
                         >
                             Hire Me
                         </button>
@@ -79,6 +104,7 @@ const Navbar = ({ scrolled }) => {
                     <button
                         className="md:hidden text-highlight hover:text-accent p-2 transition-colors relative z-[110]"
                         onClick={toggleMenu}
+                        aria-label={isOpen ? 'Close menu' : 'Open menu'}
                     >
                         {isOpen ? <X size={28} /> : <Menu size={28} />}
                     </button>
@@ -104,12 +130,13 @@ const Navbar = ({ scrolled }) => {
                         <button
                             onClick={toggleMenu}
                             className="absolute top-8 right-8 text-highlight p-2"
+                            aria-label="Close menu"
                         >
                             <X size={32} />
                         </button>
 
                         <ul className="flex flex-col items-center gap-6">
-                            {navLinks.map((link, index) => (
+                            {NAV_LINKS.map((link, index) => (
                                 <motion.li
                                     key={link.id}
                                     initial={{ opacity: 0, y: 20 }}
