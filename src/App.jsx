@@ -11,6 +11,7 @@ import InkSplash from './components/ui/ink-splash';
 
 function App() {
   const [scrolled, setScrolled] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -27,6 +28,7 @@ function App() {
         first="SASI"
         last="KUMAR"
         accent="#50C878"
+        onComplete={() => setIntroDone(true)}
       />
 
       <div className="bg-gradient-shapes">
@@ -37,7 +39,7 @@ function App() {
       <Navbar scrolled={scrolled} />
 
       <main className="relative z-10">
-        <Hero />
+        <Hero introReady={introDone} />
         <About />
         <Skills />
         <Experience />

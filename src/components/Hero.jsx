@@ -5,7 +5,7 @@ import { ParticleTextEffect } from './ui/particle-text-effect';
 import { ArchitectGrid } from './ui/ArchitectGrid';
 import profileImg from '../assets/my profile.png';
 
-const Hero = () => {
+const Hero = ({ introReady = true }) => {
     const socialLinks = [
         { icon: <Linkedin size={22} />, label: 'LinkedIn', href: 'https://www.linkedin.com/in/sasikumar-r-23994228b?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app' },
         { icon: <Github size={22} />, label: 'GitHub', href: 'https://github.com/Sasi-Yuji' },
@@ -38,7 +38,7 @@ const Hero = () => {
                     className="flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1"
                     variants={containerVariants}
                     initial="hidden"
-                    animate="visible"
+                    animate={introReady ? "visible" : "hidden"}
                 >
                     <motion.div
                         variants={itemVariants}
@@ -52,8 +52,8 @@ const Hero = () => {
                         variants={itemVariants}
                         className="w-full h-[220px] md:h-[280px] lg:h-[320px] relative lg:-ml-4 mb-4 lg:mb-0"
                     >
-                        {/* Interactive Particle Text */}
-                        <ParticleTextEffect />
+                        {/* Interactive Particle Text — mounts after splash reveal */}
+                        {introReady && <ParticleTextEffect />}
                     </motion.div>
 
                     <motion.p
@@ -96,7 +96,7 @@ const Hero = () => {
                 <motion.div
                     className="relative flex justify-center items-center h-[350px] md:h-[450px] lg:h-[500px] order-1 lg:order-2"
                     initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    animate={introReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
                     transition={{ duration: 1 }}
                 >
                     <div className="relative w-[300px] h-[300px] md:w-[400px] md:h-[400px] flex items-center justify-center">
@@ -108,7 +108,7 @@ const Hero = () => {
                         <motion.div
                             className="relative z-10 w-[250px] h-[250px] md:w-[320px] md:h-[320px] lg:w-[400px] lg:h-[400px] flex items-center justify-center pointer-events-none p-2 md:p-3 lg:p-4"
                             initial={{ scale: 0.8, opacity: 0, y: 20 }}
-                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            animate={introReady ? { scale: 1, opacity: 1, y: 0 } : { scale: 0.8, opacity: 0, y: 20 }}
                             transition={{ duration: 1.2, ease: "easeOut" }}
                             whileHover={{ scale: 1.05, transition: { duration: 0.3 } }}
                         >
